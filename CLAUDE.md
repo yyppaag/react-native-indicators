@@ -20,9 +20,13 @@ compile-time only).
   `prepare` runs the build automatically on pack/publish.
 - **Lint:** `npm run lint` — ESLint (typescript-eslint) over `src/**/*.{ts,tsx}`
   and the example entry files. Generated `lib/` is ignored (`.eslintignore`).
-- **Run the demo app:** `cd example && npm install && npm run ios` (or
-  `npm run android` / `npm start`). The example (still plain JS) depends on the
-  library via `"react-native-indicators": "*"` and exercises every indicator.
+- **Run the demo app:** `example/` is a self-contained React Native 0.77 project
+  (New Architecture, TypeScript) with its own scripts (`npm run ios|android|start`,
+  `lint`, `typecheck`). It resolves the library to `../src` via `metro.config.js`
+  (runtime) and `tsconfig.json` `paths` (types) — it is **not** an npm dependency,
+  so local edits hot-reload. iOS needs `bundle install` + `bundle exec pod install`
+  (Ruby pinned in `example/.ruby-version`). The example has its own
+  `@react-native` ESLint/Prettier config — the library's lint does not cover it.
 
 There is no unit-test suite; `typecheck` + `build` + `lint` are the gates.
 

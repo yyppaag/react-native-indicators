@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Migrated the codebase to TypeScript
 - Verified New Architecture (Fabric) compatibility; the hide/opacity animation
   now uses the native driver
+- Upgraded the bundled example app to React Native 0.77 (New Architecture,
+  TypeScript), consuming the library source directly via Metro
 
 ### Removed
 

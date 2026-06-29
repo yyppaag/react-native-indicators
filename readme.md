@@ -177,15 +177,23 @@ These indicators are a pure JavaScript implementation built entirely on the
 React Native `Animated` API with the native driver. They use no native modules,
 view managers or legacy `UIManager`/`findNodeHandle` calls, so they run
 unchanged on both the legacy architecture and the New Architecture (Fabric).
-Types are verified against React Native 0.76, where the New Architecture is the
-default.
+Types are verified against React Native 0.77, and the bundled `example/` app
+runs on the New Architecture (enabled by default in RN 0.77).
 
 ## Example
+
+The `example/` app is a React Native 0.77 project (New Architecture, TypeScript)
+that consumes the library's source directly via Metro, so local edits hot-reload.
 
 ```bash
 git clone https://github.com/n4kz/react-native-indicators
 cd react-native-indicators/example
 npm install
+
+# iOS only — CocoaPods via Bundler (requires Ruby >= 4.0.2; see example/Gemfile)
+bundle install
+(cd ios && bundle exec pod install)
+
 npm run ios # or npm run android
 ```
 

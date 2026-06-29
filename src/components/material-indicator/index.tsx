@@ -20,12 +20,8 @@ export default class MaterialIndicator extends PureComponent<MaterialIndicatorPr
   static defaultProps = defaultProps;
 
   _renderComponent = ({ index, progress }: RenderComponentData) => {
-    let {
-      size,
-      color,
-      trackWidth: borderWidth = size / 10,
-      animationDuration,
-    } = { ...defaultProps, ...this.props };
+    let { size, color, trackWidth, animationDuration } = { ...defaultProps, ...this.props };
+    let borderWidth = trackWidth ?? size / 10;
 
     let frames = 60 * animationDuration / 1000;
     let easing = Easing.bezier(0.4, 0.0, 0.7, 1.0);

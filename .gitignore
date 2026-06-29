@@ -2,7 +2,7 @@ node_modules
 *.lock
 package-lock.json
 
-lib
+/lib
 
 .DS_Store
 *.sw[po]
