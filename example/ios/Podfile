@@ -31,5 +31,15 @@ target 'example' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 26 / newer Clang reject fmt's consteval compile-time format-string
+    # checks used by RN 0.77's bundled fmt. Fall back to runtime checks.
+    installer.pods_project.targets.each do |t|
+      t.build_configurations.each do |cfg|
+        defs = cfg.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
+        defs = [defs] unless defs.is_a?(Array)
+        cfg.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = defs + ['FMT_USE_CONSTEVAL=0']
+      end
+    end
   end
 end
