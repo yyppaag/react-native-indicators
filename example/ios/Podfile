@@ -32,13 +32,21 @@ target 'example' do
       # :ccache_enabled => true
     )
 
-    # Xcode 26 / newer Clang reject fmt's consteval compile-time format-string
-    # checks used by RN 0.77's bundled fmt. Fall back to runtime checks.
-    installer.pods_project.targets.each do |t|
-      t.build_configurations.each do |cfg|
-        defs = cfg.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
-        defs = [defs] unless defs.is_a?(Array)
-        cfg.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = defs + ['FMT_USE_CONSTEVAL=0']
+    # Xcode 26 / newer Clang fail to compile fmt's consteval format-string checks.
+    # RN 0.77 bundles fmt 11.0.2, whose base.h enables consteval unconditionally
+    # (it ignores -DFMT_USE_CONSTEVAL=0), so patch the header to force it off.
+    fmt_base = File.join(__dir__, 'Pods', 'fmt', 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_base)
+      src = File.read(fmt_base)
+      unless src.include?('FMT_USE_CONSTEVAL 0 // patched for Xcode 26')
+        src = src.sub(
+          "#if FMT_USE_CONSTEVAL\n#  define FMT_CONSTEVAL consteval",
+          "#undef FMT_USE_CONSTEVAL\n" \
+          "#define FMT_USE_CONSTEVAL 0 // patched for Xcode 26\n" \
+          "#if FMT_USE_CONSTEVAL\n#  define FMT_CONSTEVAL consteval",
+        )
+        File.chmod(0o644, fmt_base) # CocoaPods marks pod sources read-only
+        File.write(fmt_base, src)
       end
     end
   end
