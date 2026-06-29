@@ -4,25 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A pure-JavaScript React Native library: a collection of activity indicators
-(ball, bar, dot, material, pacman, pulse, skype, ui-activity, wave). Published
-as source — there is no build/transpile step. `package.json` `main` points
-directly at `index.js`, and the `files` whitelist ships `src/*` verbatim, so
-consumers' bundlers compile the JSX. Peer deps are `react`/`react-native`.
+A TypeScript React Native library: a collection of activity indicators
+(ball, bar, dot, material, pacman, pulse, skype, ui-activity, wave). Source lives
+in `src/` (`.tsx`/`.ts`) and is compiled with `tsc` to `lib/` (JS + `.d.ts`).
+`package.json` `main`/`types` point at `lib/`, while the `react-native`/`source`
+fields point at `src/index.ts` so Metro consumes the TypeScript source directly.
+The `files` whitelist ships both `lib` and `src`. Peer deps are
+`react`/`react-native`; there is no `prop-types` dependency (types are
+compile-time only).
 
 ## Commands
 
-- **Lint:** `npm run lint` — ESLint over `index.js`, `src`, and the example
-  entry files. This is the only quality gate; there is no test suite.
+- **Typecheck:** `npm run typecheck` (`tsc --noEmit`) — primary correctness gate.
+- **Build:** `npm run build` (`tsc`) emits `lib/`; `npm run clean` removes it.
+  `prepare` runs the build automatically on pack/publish.
+- **Lint:** `npm run lint` — ESLint (typescript-eslint) over `src/**/*.{ts,tsx}`
+  and the example entry files. Generated `lib/` is ignored (`.eslintignore`).
 - **Run the demo app:** `cd example && npm install && npm run ios` (or
-  `npm run android` / `npm start`). The example depends on the library via
-  `"react-native-indicators": "*"` and exercises every indicator.
+  `npm run android` / `npm start`). The example (still plain JS) depends on the
+  library via `"react-native-indicators": "*"` and exercises every indicator.
+
+There is no unit-test suite; `typecheck` + `build` + `lint` are the gates.
 
 ## Architecture
 
 The whole library is one pattern: a shared base component plus thin per-shape
-wrappers. Understand `src/components/indicator/index.js` first — everything
-else is a variation on it.
+wrappers. Understand `src/components/indicator/index.tsx` and `src/types.ts`
+first — everything else is a variation on them.
 
 **`Indicator` (base, `src/components/indicator/`)** owns all animation logic so
 the concrete indicators stay declarative:
@@ -41,17 +49,25 @@ the concrete indicators stay declarative:
   on its own.
 
 **Concrete indicators (`ball-`, `dot-`, `wave-`, …)** are each a small
-`PureComponent` that:
-1. Declares `defaultProps` (e.g. `color`, `size`, `count`, a per-shape
-   `animationEasing`) and merges `...Indicator.propTypes` into `propTypes`.
-2. Implements `renderComponent({ index, count, progress })`, returning an
-   `Animated.View` whose style interpolates `progress`. **Per-child stagger is
-   achieved by keying the interpolation `inputRange` off `index`/`count`** — see
-   `dot-indicator` for the canonical example.
+`PureComponent<Props>` (Props extend `ColorSizeIndicatorProps` from
+`src/types.ts`) that:
+1. Declares a module-level `const defaultProps` (e.g. `color`, `size`, `count`,
+   a per-shape `animationEasing`) assigned to `static defaultProps`.
+2. Implements `renderComponent({ index, count, progress }: RenderComponentData)`,
+   returning an `Animated.View` whose style interpolates `progress`. **Per-child
+   stagger is achieved by keying the interpolation `inputRange` off
+   `index`/`count`** — see `dot-indicator` for the canonical example.
 3. Delegates rendering to `<Indicator renderComponent={this.renderComponent}
    .../>`, forwarding common props.
 
-`index.js` (root) re-exports every indicator plus the base `Indicator`.
+**Reading defaulted props:** methods destructure from
+`{ ...defaultProps, ...this.props }` rather than `this.props` directly. This is
+deliberate — it narrows defaulted props to non-optional types under strict TS
+without per-use `!`. Keep this pattern when adding props.
+
+`src/index.ts` re-exports every indicator, the base `Indicator`, and the public
+types (`IndicatorProps`, `ColorSizeIndicatorProps`, `RenderComponentData`,
+`AnimatedViewStyle`).
 
 ### Key constraint: native driver
 
@@ -63,13 +79,14 @@ time, not animated.
 
 ## Conventions
 
-- Components are ES-class `PureComponent`s using class-property syntax for
-  `static defaultProps` / `static propTypes`; props validated with `prop-types`.
-- Styles live in a sibling `styles.js` (`StyleSheet.create`) per component.
-- ESLint config (`.eslintrc`) is strict and opinionated — 2-space indent,
-  single quotes, `consistent-this` as `that`, trailing commas multiline,
-  `operator-linebreak` before. Match the surrounding style; run the linter
-  before finishing.
+- Components are ES-class `PureComponent`s typed with TS interfaces (no
+  `prop-types`). Dynamic animated styles are typed `AnimatedViewStyle`
+  (`Animated.WithAnimatedValue<ViewStyle>`).
+- Styles live in a sibling `styles.ts` (`StyleSheet.create`) per component.
+- ESLint config (`.eslintrc.js`, typescript-eslint) is strict and opinionated —
+  2-space indent, single quotes, `consistent-this` as `that`, trailing commas
+  multiline, `operator-linebreak` before. The codebase uses `let` throughout
+  (`prefer-const` is off). Match the surrounding style; run the linter first.
 - Document user-facing changes in `changelog.md` (Keep a Changelog format) and
   bump the version in `package.json`. Add prop tables to `readme.md` when adding
   configurable props.
