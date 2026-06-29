@@ -1,5 +1,8 @@
 node_modules
 *.lock
+package-lock.json
+
+lib
 
 .DS_Store
 *.sw[po]
