@@ -1,43 +1,37 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
-import { View, Animated, I18nManager } from 'react-native';
+import { View, Animated, I18nManager, ViewStyle } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class PacmanIndicator extends PureComponent {
-  static defaultProps = {
-    animationDuration: 600,
+const defaultProps = {
+  animationDuration: 600,
 
-    color: 'rgb(0, 0, 0)',
-    size: 48,
-  };
+  color: 'rgb(0, 0, 0)',
+  size: 48,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+export default class PacmanIndicator extends PureComponent<ColorSizeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: ColorSizeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderBlock({ index, count, progress }) {
-    let { size, color: backgroundColor } = this.props;
+  renderBlock({ index, count, progress }: RenderComponentData) {
+    let { size, color: backgroundColor } = { ...defaultProps, ...this.props };
+    let isLast = index === count - 1;
 
-    let transform = [{
-      translateX: progress.interpolate({
-        inputRange: [0.5, 1],
-        outputRange: [0, size / (I18nManager.isRTL? 4 : -4)],
-        extrapolate: 'clamp',
-      }),
-    }];
+    let translateX = progress.interpolate({
+      inputRange: [0.5, 1],
+      outputRange: [0, size / (I18nManager.isRTL? 4 : -4)],
+      extrapolate: 'clamp',
+    });
 
-    let style = {
+    let style: AnimatedViewStyle = {
       position: 'absolute',
       top: size / 2 - size / 16,
       left: size / 2 + size / 16 + (index - 2) * size / 4,
@@ -45,18 +39,18 @@ export default class PacmanIndicator extends PureComponent {
       height: size / 8,
       borderRadius: size / 16,
       backgroundColor,
-      transform,
+      transform: isLast?
+        [{ translateX }, {
+          scale: progress.interpolate({
+            inputRange: [0, 0.5],
+            outputRange: [0, 1],
+            extrapolate: 'clamp',
+          }),
+        }]:
+        [{ translateX }],
     };
 
-    if (index === count - 1) {
-      transform.push({
-        scale: progress.interpolate({
-          inputRange: [0, 0.5],
-          outputRange: [0, 1],
-          extrapolate: 'clamp',
-        }),
-      });
-
+    if (isLast) {
       style.opacity = progress.interpolate({
         inputRange: [0, 0.25],
         outputRange: [0, 1],
@@ -69,17 +63,17 @@ export default class PacmanIndicator extends PureComponent {
     );
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, color: backgroundColor } = this.props;
-
+  renderComponent({ index, count, progress }: RenderComponentData) {
     if (index > 1) {
       return this.renderBlock({ index, count, progress });
     }
 
+    let { size, color: backgroundColor } = { ...defaultProps, ...this.props };
+
     let hf = size / 2;
     let qr = size / 4;
 
-    let pacmanStyle = {
+    let pacmanStyle: AnimatedViewStyle = {
       position: 'absolute',
       top: qr,
       left: 0,
@@ -90,7 +84,7 @@ export default class PacmanIndicator extends PureComponent {
       transform: [{
         rotate: progress.interpolate({
           inputRange: [0, 0.67, 1],
-          outputRange: (index ^ I18nManager.isRTL)?
+          outputRange: (index ^ (I18nManager.isRTL? 1 : 0))?
             ['0deg',  '45deg', '0deg']:
             ['0deg', '-45deg', '0deg'],
           extrapolate: 'clamp',
@@ -98,7 +92,7 @@ export default class PacmanIndicator extends PureComponent {
       }],
     };
 
-    let containerStyle = {
+    let containerStyle: ViewStyle = {
       overflow: 'hidden',
 
       width: hf,
@@ -124,7 +118,7 @@ export default class PacmanIndicator extends PureComponent {
   }
 
   render() {
-    let { style, size, ...props } = this.props;
+    let { style, size, ...props } = { ...defaultProps, ...this.props };
 
     let indicatorStyle = {
       width: size * 1.25,

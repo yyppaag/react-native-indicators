@@ -1,36 +1,31 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { Animated, Easing } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class DotIndicator extends PureComponent {
-  static defaultProps = {
-    animationEasing: Easing.inOut(Easing.ease),
+const defaultProps = {
+  animationEasing: Easing.inOut(Easing.ease),
 
-    color: 'rgb(0, 0, 0)',
-    count: 4,
-    size: 16,
-  };
+  color: 'rgb(0, 0, 0)',
+  count: 4,
+  size: 16,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+export default class DotIndicator extends PureComponent<ColorSizeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: ColorSizeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, color: backgroundColor } = this.props;
+  renderComponent({ index, count, progress }: RenderComponentData) {
+    let { size, color: backgroundColor } = { ...defaultProps, ...this.props };
 
-    let style = {
+    let style: AnimatedViewStyle = {
       width: size,
       height: size,
       margin: size / 2,
@@ -57,7 +52,7 @@ export default class DotIndicator extends PureComponent {
     };
 
     return (
-      <Animated.View style={style} {...{ key: index }} />
+      <Animated.View style={style} key={index} />
     );
   }
 

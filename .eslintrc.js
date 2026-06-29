@@ -49,6 +49,9 @@ module.exports = {
     '@typescript-eslint/no-explicit-any': 'warn',
     '@typescript-eslint/no-inferrable-types': 'off',
 
+    // The codebase consistently uses `let`; keep that idiom.
+    'prefer-const': 'off',
+
     'no-console': ['error'],
 
     'array-bracket-newline': ['error', 'consistent'],

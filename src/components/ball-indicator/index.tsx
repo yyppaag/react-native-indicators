@@ -1,35 +1,30 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { View, Animated } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class BallIndicator extends PureComponent {
-  static defaultProps = {
-    color: 'rgb(0, 0, 0)',
-    count: 8,
-    size: 40,
-  };
+const defaultProps = {
+  color: 'rgb(0, 0, 0)',
+  count: 8,
+  size: 40,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+export default class BallIndicator extends PureComponent<ColorSizeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: ColorSizeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, color: backgroundColor } = this.props;
+  renderComponent({ index, count, progress }: RenderComponentData) {
+    let { size, color: backgroundColor } = { ...defaultProps, ...this.props };
     let angle = index * 360 / count;
 
-    let layerStyle = {
+    let layerStyle: AnimatedViewStyle = {
       transform: [{
         rotate: angle + 'deg',
       }],
@@ -46,12 +41,12 @@ export default class BallIndicator extends PureComponent {
       ));
 
     for (let j = 0; j < index; j++) {
-      outputRange.unshift(outputRange.pop());
+      outputRange.unshift(outputRange.pop()!);
     }
 
     outputRange.unshift(...outputRange.slice(-1));
 
-    let ballStyle = {
+    let ballStyle: AnimatedViewStyle = {
       margin: size / 20,
       backgroundColor,
       width: size / 5,
@@ -64,7 +59,7 @@ export default class BallIndicator extends PureComponent {
     };
 
     return (
-      <Animated.View style={[styles.layer, layerStyle]} {...{ key: index }}>
+      <Animated.View style={[styles.layer, layerStyle]} key={index}>
         <Animated.View style={ballStyle} />
       </Animated.View>
     );

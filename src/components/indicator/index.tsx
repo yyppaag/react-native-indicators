@@ -1,49 +1,45 @@
-import PropTypes from 'prop-types';
-import React, { PureComponent } from 'react';
+import React, { PureComponent, ReactNode } from 'react';
 import { Animated, Easing } from 'react-native';
 
-export default class Indicator extends PureComponent {
-  static defaultProps = {
-    animationEasing: Easing.linear,
-    animationDuration: 1200,
-    hideAnimationDuration: 200,
+import { IndicatorProps } from '../../types';
 
-    animating: true,
-    interaction: true,
-    hidesWhenStopped: true,
+const defaultProps = {
+  animationEasing: Easing.linear,
+  animationDuration: 1200,
+  hideAnimationDuration: 200,
 
-    count: 1,
-  };
+  animating: true,
+  interaction: true,
+  hidesWhenStopped: true,
 
-  static propTypes = {
-    animationEasing: PropTypes.func,
-    animationDuration: PropTypes.number,
-    hideAnimationDuration: PropTypes.number,
+  count: 1,
+};
 
-    animating: PropTypes.bool,
-    interaction: PropTypes.bool,
-    hidesWhenStopped: PropTypes.bool,
+interface IndicatorState {
+  progress: Animated.Value;
+  hideAnimation: Animated.Value;
+}
 
-    renderComponent: PropTypes.func,
-    count: PropTypes.number,
-  };
+export default class Indicator extends PureComponent<IndicatorProps, IndicatorState> {
+  static defaultProps = defaultProps;
 
-  constructor(props) {
+  /*
+   *  0 -> 1
+   *    | startAnimation
+   *    | resumeAnimation
+   *
+   *  1 -> -1
+   *    | stopAnimation
+   *
+   * -1 -> 0
+   *    | saveAnimation
+   */
+  animationState = 0;
+
+  savedValue = 0;
+
+  constructor(props: IndicatorProps) {
     super(props);
-
-    /*
-     *  0 -> 1
-     *    | startAnimation
-     *    | resumeAnimation
-     *
-     *  1 -> -1
-     *    | stopAnimation
-     *
-     * -1 -> 0
-     *    | saveAnimation
-     */
-    this.animationState = 0;
-    this.savedValue = 0;
 
     let { animating } = this.props;
 
@@ -51,6 +47,8 @@ export default class Indicator extends PureComponent {
       progress: new Animated.Value(0),
       hideAnimation: new Animated.Value(animating? 1 : 0),
     };
+
+    this.renderComponent = this.renderComponent.bind(this);
   }
 
   componentDidMount() {
@@ -61,7 +59,7 @@ export default class Indicator extends PureComponent {
     }
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: IndicatorProps) {
     let { animating } = this.props;
 
     if (animating && !prevProps.animating) {
@@ -72,19 +70,19 @@ export default class Indicator extends PureComponent {
       this.stopAnimation();
     }
 
-    if (animating ^ prevProps.animating) {
+    if (animating !== prevProps.animating) {
       let { hideAnimation } = this.state;
       let { hideAnimationDuration: duration } = this.props;
 
       Animated
-        .timing(hideAnimation, { toValue: animating? 1 : 0, duration })
+        .timing(hideAnimation, { toValue: animating? 1 : 0, duration, useNativeDriver: true })
         .start();
     }
   }
 
   startAnimation() {
     let { progress } = this.state;
-    let { interaction, animationEasing, animationDuration } = this.props;
+    let { interaction, animationEasing, animationDuration } = { ...defaultProps, ...this.props };
 
     if (0 !== this.animationState) {
       return;
@@ -122,7 +120,7 @@ export default class Indicator extends PureComponent {
     this.animationState = -1;
   }
 
-  saveAnimation(value) {
+  saveAnimation(value: number) {
     let { animating } = this.props;
 
     this.savedValue = value;
@@ -135,7 +133,7 @@ export default class Indicator extends PureComponent {
 
   resumeAnimation() {
     let { progress } = this.state;
-    let { interaction, animationDuration } = this.props;
+    let { interaction, animationDuration } = { ...defaultProps, ...this.props };
 
     if (0 !== this.animationState) {
       return;
@@ -161,9 +159,9 @@ export default class Indicator extends PureComponent {
     this.animationState = 1;
   }
 
-  renderComponent(item, index) {
+  renderComponent(item: unknown, index: number): ReactNode {
     let { progress } = this.state;
-    let { renderComponent, count } = this.props;
+    let { renderComponent, count } = { ...defaultProps, ...this.props };
 
     if ('function' === typeof renderComponent) {
       return renderComponent({ index, count, progress });
@@ -174,16 +172,14 @@ export default class Indicator extends PureComponent {
 
   render() {
     let { hideAnimation } = this.state;
-    let { count, hidesWhenStopped, ...props } = this.props;
-
-    if (hidesWhenStopped) {
-      props.style = []
-        .concat(props.style || [], { opacity: hideAnimation });
-    }
+    let { count, hidesWhenStopped, style, ...props } = { ...defaultProps, ...this.props };
 
     return (
-      <Animated.View {...props}>
-        {Array.from(new Array(count), this.renderComponent, this)}
+      <Animated.View
+        style={hidesWhenStopped? [style, { opacity: hideAnimation }] : style}
+        {...props}
+      >
+        {Array.from(new Array(count), this.renderComponent)}
       </Animated.View>
     );
   }

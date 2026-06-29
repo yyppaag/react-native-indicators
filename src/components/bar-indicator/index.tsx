@@ -1,39 +1,34 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { View, Animated } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class BarIndicator extends PureComponent {
-  static defaultProps = {
-    count: 3,
+const defaultProps = {
+  count: 3,
 
-    color: 'rgb(0, 0, 0)',
-    size: 40,
-  };
+  color: 'rgb(0, 0, 0)',
+  size: 40,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+export default class BarIndicator extends PureComponent<ColorSizeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: ColorSizeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  outputRange(base, index, count, samples) {
+  outputRange(base: number, index: number, count: number, samples: number) {
     let range = Array
       .from(new Array(samples), (item, index) => (
         base * Math.abs(Math.cos(Math.PI * index / (samples - 1)))
       ));
 
     for (let j = 0; j < index * (samples / count); j++) {
-      range.unshift(range.pop());
+      range.unshift(range.pop()!);
     }
 
     range.unshift(...range.slice(-1));
@@ -41,10 +36,12 @@ export default class BarIndicator extends PureComponent {
     return range;
   }
 
-  renderComponent({ index, count, progress }) {
-    let { color: backgroundColor, size, animationDuration } = this.props;
+  renderComponent({ index, count, progress }: RenderComponentData) {
+    let { color: backgroundColor, size, animationDuration } = { ...defaultProps, ...this.props };
 
-    let frames = 60 * animationDuration / 1000;
+    /* BarIndicator has no default animationDuration; when it is unset `frames`
+     * is NaN and the sample count collapses to `count`, matching prior behaviour. */
+    let frames = 60 * (animationDuration as number) / 1000;
     let samples = 0;
 
     do
@@ -65,7 +62,7 @@ export default class BarIndicator extends PureComponent {
       marginHorizontal: radius,
     };
 
-    let topStyle = {
+    let topStyle: AnimatedViewStyle = {
       width,
       height,
       backgroundColor,
@@ -79,7 +76,7 @@ export default class BarIndicator extends PureComponent {
       }],
     };
 
-    let bottomStyle = {
+    let bottomStyle: AnimatedViewStyle = {
       width,
       height,
       backgroundColor,
@@ -94,7 +91,7 @@ export default class BarIndicator extends PureComponent {
     };
 
     return (
-      <View style={containerStyle} {...{ key: index }}>
+      <View style={containerStyle} key={index}>
         <Animated.View style={topStyle} />
         <Animated.View style={bottomStyle} />
       </View>

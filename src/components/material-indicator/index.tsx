@@ -1,33 +1,31 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
-import { View, Animated, Easing } from 'react-native';
+import { View, Animated, Easing, ViewStyle } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class MaterialIndicator extends PureComponent {
-  static defaultProps = {
-    animationDuration: 4000,
+const defaultProps = {
+  animationDuration: 4000,
 
-    color: 'rgb(0, 0, 0)',
-    size: 40,
-  };
+  color: 'rgb(0, 0, 0)',
+  size: 40,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+interface MaterialIndicatorProps extends ColorSizeIndicatorProps {
+  trackWidth?: number;
+}
 
-    trackWidth: PropTypes.number,
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
+export default class MaterialIndicator extends PureComponent<MaterialIndicatorProps> {
+  static defaultProps = defaultProps;
 
-  _renderComponent = ({ index, count, progress }) => {
+  _renderComponent = ({ index, progress }: RenderComponentData) => {
     let {
       size,
       color,
       trackWidth: borderWidth = size / 10,
       animationDuration,
-    } = this.props;
+    } = { ...defaultProps, ...this.props };
 
     let frames = 60 * animationDuration / 1000;
     let easing = Easing.bezier(0.4, 0.0, 0.7, 1.0);
@@ -63,7 +61,7 @@ export default class MaterialIndicator extends PureComponent {
         return (direction * (180 - (sa + ea)) * easing(progress) + rotation) + 'deg';
       });
 
-    let layerStyle = {
+    let layerStyle: AnimatedViewStyle = {
       width: size,
       height: size,
       transform: [{
@@ -76,7 +74,7 @@ export default class MaterialIndicator extends PureComponent {
       }],
     };
 
-    let viewportStyle = {
+    let viewportStyle: AnimatedViewStyle = {
       width: size,
       height: size,
       transform: [{
@@ -88,17 +86,17 @@ export default class MaterialIndicator extends PureComponent {
       }],
     };
 
-    let containerStyle = {
+    let containerStyle: ViewStyle = {
       width: size,
       height: size / 2,
       overflow: 'hidden',
     };
 
-    let offsetStyle = index?
+    let offsetStyle: ViewStyle | null = index?
       { top: size / 2 }:
       null;
 
-    let lineStyle = {
+    let lineStyle: ViewStyle = {
       width: size,
       height: size,
       borderColor: color,
@@ -107,7 +105,7 @@ export default class MaterialIndicator extends PureComponent {
     };
 
     return (
-      <Animated.View style={styles.layer} {...{ key: index }}>
+      <Animated.View style={styles.layer} key={index}>
         <Animated.View style={layerStyle}>
           <Animated.View style={[containerStyle, offsetStyle]} collapsable={false}>
             <Animated.View style={viewportStyle}>

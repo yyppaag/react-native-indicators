@@ -1,35 +1,30 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { View, Animated, Easing } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class PulseIndicator extends PureComponent {
-  static defaultProps = {
-    animationEasing: Easing.out(Easing.ease),
+const defaultProps = {
+  animationEasing: Easing.out(Easing.ease),
 
-    color: 'rgb(0, 0, 0)',
-    size: 40,
-  };
+  color: 'rgb(0, 0, 0)',
+  size: 40,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+export default class PulseIndicator extends PureComponent<ColorSizeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: ColorSizeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, color } = this.props;
+  renderComponent({ index, progress }: RenderComponentData) {
+    let { size, color } = { ...defaultProps, ...this.props };
 
-    let pulseStyle = {
+    let pulseStyle: AnimatedViewStyle = {
       height: size,
       width: size,
       borderRadius: size / 2,
@@ -51,7 +46,7 @@ export default class PulseIndicator extends PureComponent {
     };
 
     return (
-      <Animated.View style={styles.layer} {...{ key: index }}>
+      <Animated.View style={styles.layer} key={index}>
         <Animated.View style={pulseStyle} />
       </Animated.View>
     );

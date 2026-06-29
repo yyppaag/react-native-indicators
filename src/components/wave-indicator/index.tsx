@@ -1,53 +1,51 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { View, Animated, Easing } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
 const floatEpsilon = Math.pow(2, -23);
 
-export default class WaveIndicator extends PureComponent {
-  static defaultProps = {
-    animationEasing: Easing.out(Easing.ease),
-    animationDuration: 1600,
+type WaveMode = 'fill' | 'outline';
 
-    waveFactor: 0.54,
-    waveMode: 'fill',
+interface WaveIndicatorProps extends ColorSizeIndicatorProps {
+  waveFactor?: number;
+  waveMode?: WaveMode;
+}
 
-    color: 'rgb(0, 0, 0)',
-    count: 4,
-    size: 40,
-  };
+const defaultProps = {
+  animationEasing: Easing.out(Easing.ease),
+  animationDuration: 1600,
 
-  static propTypes = {
-    ...Indicator.propTypes,
+  waveFactor: 0.54,
+  waveMode: 'fill' as WaveMode,
 
-    waveFactor: PropTypes.number,
-    waveMode: PropTypes.oneOf(['fill', 'outline']),
+  color: 'rgb(0, 0, 0)',
+  count: 4,
+  size: 40,
+};
 
-    color: PropTypes.string,
-    size: PropTypes.number,
-  };
+export default class WaveIndicator extends PureComponent<WaveIndicatorProps> {
+  static defaultProps = defaultProps;
 
-  constructor(props) {
+  constructor(props: WaveIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, color, waveFactor, waveMode } = this.props;
+  renderComponent({ index, progress }: RenderComponentData) {
+    let { size, color, waveFactor, waveMode } = { ...defaultProps, ...this.props };
     let fill = 'fill' === waveMode;
 
     let factor = Math.max(1 - Math.pow(waveFactor, index), floatEpsilon);
 
-    let waveStyle = {
+    let waveStyle: AnimatedViewStyle = {
       height: size,
       width: size,
       borderRadius: size / 2,
       borderWidth: fill? 0 : Math.floor(size / 20),
-      [fill? 'backgroundColor' : 'borderColor']: color,
 
       transform: [{
         scale: progress.interpolate({
@@ -63,8 +61,14 @@ export default class WaveIndicator extends PureComponent {
       }),
     };
 
+    if (fill) {
+      waveStyle.backgroundColor = color;
+    } else {
+      waveStyle.borderColor = color;
+    }
+
     return (
-      <Animated.View style={styles.layer} {...{ key: index }}>
+      <Animated.View style={styles.layer} key={index}>
         <Animated.View style={waveStyle} />
       </Animated.View>
     );

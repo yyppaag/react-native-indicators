@@ -1,40 +1,44 @@
-import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { View, Animated, Easing } from 'react-native';
 
 import Indicator from '../indicator';
 import styles from './styles';
+import { AnimatedViewStyle, ColorSizeIndicatorProps, RenderComponentData } from '../../types';
 
-export default class SkypeIndicator extends PureComponent {
-  static defaultProps = {
-    animationDuration: 1600,
+const defaultProps = {
+  animationDuration: 1600,
 
-    color: 'rgb(0, 0, 0)',
-    count: 5,
-    size: 40,
+  color: 'rgb(0, 0, 0)',
+  count: 5,
+  size: 40,
 
-    minScale: 0.2,
-    maxScale: 1.0,
-  };
+  minScale: 0.2,
+  maxScale: 1.0,
+};
 
-  static propTypes = {
-    ...Indicator.propTypes,
+interface SkypeIndicatorProps extends ColorSizeIndicatorProps {
+  minScale?: number;
+  maxScale?: number;
+}
 
-    color: PropTypes.string,
-    size: PropTypes.number,
+export default class SkypeIndicator extends PureComponent<SkypeIndicatorProps> {
+  static defaultProps = defaultProps;
 
-    minScale: PropTypes.number,
-    maxScale: PropTypes.number,
-  };
-
-  constructor(props) {
+  constructor(props: SkypeIndicatorProps) {
     super(props);
 
     this.renderComponent = this.renderComponent.bind(this);
   }
 
-  renderComponent({ index, count, progress }) {
-    let { size, minScale, maxScale, color: backgroundColor, animationDuration } = this.props;
+  renderComponent({ index, count, progress }: RenderComponentData) {
+    let {
+      size,
+      minScale,
+      maxScale,
+      color: backgroundColor,
+      animationDuration,
+    } = { ...defaultProps, ...this.props };
+
     let frames = 60 * animationDuration / 1000;
     let offset = index / (count - 1);
     let easing = Easing.bezier(0.5, offset, 0.5, 1.0);
@@ -45,13 +49,13 @@ export default class SkypeIndicator extends PureComponent {
     let outputRange = Array
       .from(new Array(frames), (item, index) => easing(index / (frames - 1)) * 360 + 'deg');
 
-    let layerStyle = {
+    let layerStyle: AnimatedViewStyle = {
       transform: [{
         rotate: progress.interpolate({ inputRange, outputRange }),
       }],
     };
 
-    let ballStyle = {
+    let ballStyle: AnimatedViewStyle = {
       width: size / 5,
       height: size / 5,
       borderRadius: size / 10,
@@ -68,7 +72,7 @@ export default class SkypeIndicator extends PureComponent {
     };
 
     return (
-      <Animated.View style={[styles.layer, layerStyle]} {...{ key: index }}>
+      <Animated.View style={[styles.layer, layerStyle]} key={index}>
         <Animated.View style={ballStyle} />
       </Animated.View>
     );
