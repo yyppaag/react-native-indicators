@@ -27,6 +27,8 @@ Activity indicator collection for React Native
 * Configurable indicator size
 * Native driver based animation
 * Pure javascript implementation
+* Written in TypeScript with bundled type definitions
+* Compatible with the New Architecture (Fabric)
 * Compatible with RN 0.45+, for older versions use [0.14.0][v014-url]
 
 ## Installation
@@ -145,6 +147,38 @@ class Example extends Component {
  waveMode   | Wave appearance     | String | fill
 
 Possible values for `waveMode` are `fill` and `outline`
+
+## TypeScript
+
+The library is written in TypeScript and ships its own type definitions, so no
+separate `@types` package is required. The common and per-indicator prop types
+are exported for reuse:
+
+```typescript
+import {
+  DotIndicator,
+  IndicatorProps,
+  ColorSizeIndicatorProps,
+  RenderComponentData,
+} from 'react-native-indicators';
+```
+
+Type checking and a build (compiled JS + declarations in `lib/`) are available
+via npm scripts:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## New Architecture
+
+These indicators are a pure JavaScript implementation built entirely on the
+React Native `Animated` API with the native driver. They use no native modules,
+view managers or legacy `UIManager`/`findNodeHandle` calls, so they run
+unchanged on both the legacy architecture and the New Architecture (Fabric).
+Types are verified against React Native 0.76, where the New Architecture is the
+default.
 
 ## Example
 

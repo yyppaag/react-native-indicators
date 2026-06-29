@@ -52,6 +52,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "clean": "rm -rf lib",
-    "lint": "eslint \"src/**/*.{ts,tsx}\" example/app.js example/index.js"
+    "lint": "eslint \"src/**/*.{ts,tsx}\" example/app.js example/index.js",
+    "prepare": "tsc"
   }
 }

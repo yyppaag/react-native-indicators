@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- TypeScript sources with bundled type definitions
+- Exported `IndicatorProps`, `ColorSizeIndicatorProps`, `RenderComponentData`
+  and `AnimatedViewStyle` types
+- Build step (`tsc`) emitting compiled JS and declarations to `lib/`
+
+### Changed
+
+- Migrated the codebase to TypeScript
+- Verified New Architecture (Fabric) compatibility; the hide/opacity animation
+  now uses the native driver
+
+### Removed
+
+- Runtime `prop-types` validation (replaced by compile-time TypeScript types)
+
 ## [0.17.0] - 2019-10-16
 
 ### Changed
